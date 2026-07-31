@@ -1,37 +1,39 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated, ScrollView } from 'react-native';
 import { VoiceInstruction } from '../../components/VoiceInstruction';
 import { AccessibleButton } from '../../components/AccessibleButton';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
+import { useTranslation } from 'react-i18next';
 
 const ACTIVITY_INSTRUCTIONS: Record<string, { title: string; instruction: string }> = {
   response_to_name: {
-    title: 'Response to Name',
-    instruction: 'Sit facing your child. Call their name once from behind them. Record for 20 seconds.'
+    title: 'activities.a1_title',
+    instruction: 'activities.a1_desc'
   },
   joint_attention: {
-    title: 'Joint Attention',
-    instruction: 'Point to an object across the room and say "Look!". See if the child follows your point. Record for 20 seconds.'
+    title: 'activities.a2_title',
+    instruction: 'activities.a2_desc'
   },
   gesture_response: {
-    title: 'Gesture Response',
-    instruction: 'Wave bye-bye to your child or hold your arms out to be picked up. Record their response for 20 seconds.'
+    title: 'activities.a3_title',
+    instruction: 'activities.a3_desc'
   },
   object_identification: {
-    title: 'Object Identification',
-    instruction: 'Place a cup and a ball in front of the child. Ask them to "Show me the cup". Record for 20 seconds.'
+    title: 'activities.a4_title',
+    instruction: 'activities.a4_desc'
   }
 };
 
 export const InstructionScreen = ({ route, navigation }: any) => {
   const { childId, activities, currentActivityIndex = 0 } = route.params;
+  const { t } = useTranslation();
   
   const currentActivityId = activities[currentActivityIndex];
   const activityDetails = ACTIVITY_INSTRUCTIONS[currentActivityId] || {
-    title: 'Assessment Activity',
-    instruction: 'Please follow the instructions and record for 20 seconds.'
+    title: 'activities.default_title',
+    instruction: 'activities.default_desc'
   };
 
   const fadeAnim = useRef(new Animated.Value(0.5)).current;
@@ -64,23 +66,23 @@ export const InstructionScreen = ({ route, navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{activityDetails.title}</Text>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Text style={styles.title}>{t(activityDetails.title)}</Text>
       
       <Animated.View style={[styles.illustrationPlaceholder, { opacity: fadeAnim }]}>
-        <Text style={styles.illustrationText}>Animated Illustration Here</Text>
+        <Text style={styles.illustrationText}>{t('activities.anim_placeholder', 'Animated Illustration Here')}</Text>
       </Animated.View>
 
       <View style={styles.instructionContainer}>
-        <VoiceInstruction text={activityDetails.instruction} autoPlay={true} />
+        <VoiceInstruction text={t(activityDetails.instruction)} autoPlay={true} />
       </View>
 
       <AccessibleButton 
-        title="Start Recording" 
+        title={t('activities.start_recording', 'Start Recording')} 
         onPress={handleStartRecording} 
         style={styles.startButton}
       />
-    </View>
+    </ScrollView>
   );
 };
 
@@ -88,6 +90,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  content: {
+    flexGrow: 1,
     padding: spacing.lg,
     justifyContent: 'center',
     alignItems: 'center',

@@ -54,10 +54,10 @@ export const HomeScreen = ({ navigation }: any) => {
       {/* ── Reassessment Reminder Card ───────────────────────────── */}
       {nextReassessmentDate && (
         <Card style={styles.reminderCard}>
-          <Text style={styles.reminderTitle}>📅 Next Check-in</Text>
+          <Text style={styles.reminderTitle}>{t('home.next_checkin', '📅 Next Check-in')}</Text>
           <Text style={styles.reminderDate}>{formatDate(nextReassessmentDate)}</Text>
           <Text style={styles.reminderText}>
-            We will remind you when it's time for the next assessment.
+            {t('home.remind_text', "We will remind you when it's time for the next assessment.")}
           </Text>
         </Card>
       )}
@@ -68,7 +68,7 @@ export const HomeScreen = ({ navigation }: any) => {
         />
         <View style={styles.buttonContainer}>
           <AccessibleButton 
-            title={t('common.next', 'Start Assessment')} 
+            title={t('home.start_assessment', 'Start Assessment')} 
             onPress={() => navigation.navigate('ChildProfile')}
           />
         </View>

@@ -14,7 +14,7 @@ import { saveAssessmentReport } from '../services/firebase/assessmentService';
 import { seedDemoChild } from '../utils/seedData';
 
 export const ProgressScreen = ({ navigation }: any) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isFocused = useIsFocused();
   const [assessments, setAssessments] = useState<AssessmentReport[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,11 +83,11 @@ export const ProgressScreen = ({ navigation }: any) => {
     const scoreOld = riskScore[older.overallRiskCategory] || 2;
     
     if (scoreNew < scoreOld) {
-      return { trend: 'Improved 📈', color: '#2E7D32', text: 'Risk category has decreased since the last assessment!' };
+      return { trend: t('progress.improved', 'Improved 📈'), color: '#2E7D32', text: t('progress.improved_desc', 'Risk category has decreased since the last assessment!') };
     } else if (scoreNew > scoreOld) {
-      return { trend: 'Needs attention ⚠️', color: '#E65100', text: 'Risk category has increased. We recommend following up with a specialist.' };
+      return { trend: t('progress.needs_attention', 'Needs attention ⚠️'), color: '#E65100', text: t('progress.needs_attention_desc', 'Risk category has increased. We recommend following up with a specialist.') };
     } else {
-      return { trend: 'Stable ➡️', color: colors.primary, text: 'Your child\'s development pace is steady.' };
+      return { trend: t('progress.stable', 'Stable ➡️'), color: colors.primary, text: t('progress.stable_desc', 'Your child\'s development pace is steady.') };
     }
   };
 
@@ -107,7 +107,12 @@ export const ProgressScreen = ({ navigation }: any) => {
       overallRiskCategory: 'Low', // Force an improved score for the demo
       aiConfidenceScore: 92,
       communicationMatrixLevel: CommunicationMatrixLevel.LEVEL_3_UNCONVENTIONAL,
-      observations: [
+      observations: i18n.language === 'ta' ? [
+        '85% தொடர்பு தருணங்களில் கண் தொடர்பு காணப்பட்டது.',
+        'பெயருக்கு உடனடியாக பதிலளிப்பது கண்டறியப்பட்டது (0.5வி).',
+        '2 தனித்துவமான சைகைகள் காணப்பட்டன (சுட்டிக்காட்டுதல்/அடைதல்).',
+        'நிலையான குரல் ஒலிகள் உள்ளன.'
+      ] : [
         'Eye contact observed in 85% of interaction moments.',
         'Immediate response to name detected (0.5s).',
         '2 distinct gestures observed (pointing/reaching).',
@@ -126,7 +131,7 @@ export const ProgressScreen = ({ navigation }: any) => {
   };
 
   const handleSeedData = async () => {
-    const success = await seedDemoChild();
+    const success = await seedDemoChild(i18n.language);
     if (success) {
       Alert.alert('Demo Seeded', 'A realistic moderate-risk child profile has been loaded.');
       fetchAssessments(); // Reload
@@ -144,7 +149,7 @@ export const ProgressScreen = ({ navigation }: any) => {
       ) : assessments.length === 0 ? (
         <Card style={styles.emptyCard}>
           <Text style={styles.emptyText}>
-            No assessments found yet. Complete your first assessment to start tracking progress!
+            {t('progress.no_data', 'No assessments found yet. Complete your first assessment to start tracking progress!')}
           </Text>
         </Card>
       ) : (
@@ -152,14 +157,14 @@ export const ProgressScreen = ({ navigation }: any) => {
           {/* Trend Card */}
           {trendData && (
             <Card style={styles.trendCard}>
-              <Text style={styles.trendTitle}>Recent Trend</Text>
+              <Text style={styles.trendTitle}>{t('progress.recent_trend', 'Recent Trend')}</Text>
               <Text style={[styles.trendBadge, { color: trendData.color }]}>{trendData.trend}</Text>
               <Text style={styles.trendDesc}>{trendData.text}</Text>
             </Card>
           )}
 
           {/* Timeline */}
-          <Text style={styles.sectionTitle}>Timeline</Text>
+          <Text style={styles.sectionTitle}>{t('progress.timeline', 'Timeline')}</Text>
           <View style={styles.timelineContainer}>
             {assessments.map((assessment, index) => (
               <View key={assessment.assessmentId} style={styles.timelineRow}>
@@ -176,14 +181,14 @@ export const ProgressScreen = ({ navigation }: any) => {
                     <Text style={styles.dateText}>{formatDate(assessment.timestamp)}</Text>
                     <View style={[styles.riskBadge, { backgroundColor: getRiskBgColor(assessment.overallRiskCategory) }]}>
                       <Text style={[styles.riskBadgeText, { color: getRiskColor(assessment.overallRiskCategory) }]}>
-                        {assessment.overallRiskCategory}
+                        {t(`analysis.${assessment.overallRiskCategory.toLowerCase()}`, assessment.overallRiskCategory)}
                       </Text>
                     </View>
                   </View>
                   <Text style={styles.levelText}>{assessment.communicationMatrixLevel}</Text>
                   
                   <AccessibleButton 
-                    title="View Report" 
+                    title={t('common.continue', 'View Report')} 
                     onPress={() => navigation.navigate('ParentReport', { reportData: assessment })}
                     style={styles.viewReportBtn}
                   />

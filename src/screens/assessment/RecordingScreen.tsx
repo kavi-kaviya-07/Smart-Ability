@@ -5,12 +5,14 @@ import { CountdownTimer } from '../../components/CountdownTimer';
 import { AccessibleButton } from '../../components/AccessibleButton';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
+import { useTranslation } from 'react-i18next';
 
 const MAX_RECORDING_SECONDS = 30;
 
 export const RecordingScreen = ({ route, navigation }: any) => {
   const { childId, activities, currentActivityIndex, activityId } = route.params;
   const [isRecording, setIsRecording] = useState(true);
+  const { t } = useTranslation();
 
   const handleVideoRecorded = (uri: string) => {
     // Navigate to quality check screen once video is ready
@@ -53,7 +55,7 @@ export const RecordingScreen = ({ route, navigation }: any) => {
           
           <View style={styles.bottomOverlay}>
             <AccessibleButton 
-              title="Stop Early" 
+              title={t('activities.stop_early', 'Stop Early')} 
               variant="accent"
               onPress={handleStopRecording} 
             />

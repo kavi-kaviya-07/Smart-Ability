@@ -6,6 +6,7 @@ import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { saveClinicianNotes } from '../../services/firebase/assessmentService';
+import { useTranslation } from 'react-i18next';
 
 /**
  * CLINICIAN REPORT VIEW
@@ -19,6 +20,7 @@ import { saveClinicianNotes } from '../../services/firebase/assessmentService';
  * - A text field for clinician notes saved to Firestore
  */
 export const ClinicianReportScreen = ({ route, navigation }: any) => {
+  const { t } = useTranslation();
   const { reportData } = route.params;
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
@@ -31,36 +33,36 @@ export const ClinicianReportScreen = ({ route, navigation }: any) => {
         reportData.assessmentId,
         notes
       );
-      Alert.alert('Saved', 'Clinician notes have been saved successfully.');
+      Alert.alert(t('report.saved', 'Saved'), t('report.savedMsg', 'Clinician notes have been saved successfully.'));
     } catch (error) {
-      Alert.alert('Error', 'Failed to save notes. Please try again.');
+      Alert.alert(t('common.error', 'Error'), t('report.saveError', 'Failed to save notes. Please try again.'));
     }
     setSaving(false);
   };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.header}>Clinician Assessment Report</Text>
+      <Text style={styles.header}>{t('report.clinicianTitle', 'Clinician Assessment Report')}</Text>
 
       {/* ── Communication Matrix ─────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Communication Matrix Level</Text>
+        <Text style={styles.sectionTitle}>{t('report.commMatrix', 'Communication Matrix Level')}</Text>
         <Text style={styles.levelValue}>{reportData.communicationMatrixLevel}</Text>
       </Card>
 
       {/* ── Risk & Confidence ────────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Risk Assessment</Text>
-        <DataRow label="Overall Risk Category" value={reportData.overallRiskCategory} />
-        <DataRow label="AI Confidence Score" value={`${reportData.aiConfidenceScore}%`} />
-        <DataRow label="Baseline Risk Score (Phase 1)" value="45 / 100 (mock)" />
+        <Text style={styles.sectionTitle}>{t('report.riskAssess', 'Risk Assessment')}</Text>
+        <DataRow label={t('report.overallRisk', 'Overall Risk Category')} value={t(`analysis.${reportData.overallRiskCategory.toLowerCase()}`, reportData.overallRiskCategory)} />
+        <DataRow label={t('report.aiConf', 'AI Confidence Score')} value={`${reportData.aiConfidenceScore}%`} />
+        <DataRow label={t('report.baselineRisk', 'Baseline Risk Score (Phase 1)')} value="45 / 100 (mock)" />
       </Card>
 
       {/* ── Raw Signal Values ────────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Extracted Signal Values</Text>
+        <Text style={styles.sectionTitle}>{t('report.extSignals', 'Extracted Signal Values')}</Text>
         <Text style={styles.signalNote}>
-          (Simulated — replace with real MediaPipe outputs in production)
+          {t('report.signalNote1', '(Simulated — replace with real MediaPipe outputs in production)')}
         </Text>
         {reportData.observations.map((obs: string, i: number) => (
           <Text key={i} style={styles.signalRow}>• {obs}</Text>
@@ -69,40 +71,40 @@ export const ClinicianReportScreen = ({ route, navigation }: any) => {
 
       {/* ── Questionnaire Answers (mock summary) ─────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Phase 1 Questionnaire Summary</Text>
-        <DataRow label="Premature Birth" value="No" />
-        <DataRow label="Family History" value="No" />
-        <DataRow label="NICU Admission" value="No" />
-        <DataRow label="Response to Loud Sounds" value="Yes" />
-        <DataRow label="Age Started Babbling" value="6-12 months" />
-        <DataRow label="Current Spoken Words" value="Few" />
-        <DataRow label="Eye Contact" value="Sometimes" />
-        <DataRow label="Parent Concern Level" value="Medium" />
-        <Text style={styles.signalNote}>(Mock values for demo — pull from Firestore in production)</Text>
+        <Text style={styles.sectionTitle}>{t('report.qSummary', 'Phase 1 Questionnaire Summary')}</Text>
+        <DataRow label={t('report.q1', 'Premature Birth')} value={t('questionnaire.opt_no')} />
+        <DataRow label={t('report.q2', 'Family History')} value={t('questionnaire.opt_no')} />
+        <DataRow label={t('report.q3', 'NICU Admission')} value={t('questionnaire.opt_no')} />
+        <DataRow label={t('report.q4', 'Response to Loud Sounds')} value={t('questionnaire.opt_yes')} />
+        <DataRow label={t('report.q5', 'Age Started Babbling')} value={t('questionnaire.opt_6_12mo')} />
+        <DataRow label={t('report.q6', 'Current Spoken Words')} value={t('questionnaire.opt_few')} />
+        <DataRow label={t('report.q7', 'Eye Contact')} value={t('questionnaire.opt_sometimes')} />
+        <DataRow label={t('report.q8', 'Parent Concern Level')} value={t('questionnaire.opt_medium')} />
+        <Text style={styles.signalNote}>{t('report.signalNote2', '(Mock values for demo — pull from Firestore in production)')}</Text>
       </Card>
 
       {/* ── Clinician Notes ──────────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Clinician Notes</Text>
+        <Text style={styles.sectionTitle}>{t('report.clinicianNotes', 'Clinician Notes')}</Text>
         <TextInput
           style={styles.notesInput}
           multiline
           numberOfLines={6}
-          placeholder="Enter your clinical observations, recommendations, or follow-up plan here..."
+          placeholder={t('report.notesPlaceholder', 'Enter your clinical observations, recommendations, or follow-up plan here...')}
           placeholderTextColor={colors.textSecondary}
           value={notes}
           onChangeText={setNotes}
           textAlignVertical="top"
         />
         <AccessibleButton
-          title={saving ? 'Saving...' : 'Save Notes'}
+          title={saving ? t('common.saving', 'Saving...') : t('report.saveNotes', 'Save Notes')}
           onPress={handleSaveNotes}
           disabled={saving || notes.trim().length === 0}
         />
       </Card>
 
       <AccessibleButton
-        title="Back"
+        title={t('common.back', 'Back')}
         variant="accent"
         onPress={() => navigation.goBack()}
         style={styles.backButton}

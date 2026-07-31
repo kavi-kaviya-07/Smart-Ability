@@ -8,8 +8,10 @@ import { typography } from '../../theme/typography';
 import { selectWeeklyPlan } from '../../utils/activityPlanSelector';
 import { HomeActivity } from '../../data/homeActivities';
 import { saveHomeActivityCompletion } from '../../services/firebase/assessmentService';
+import { useTranslation } from 'react-i18next';
 
 export const HomeActivityPlanScreen = ({ route, navigation }: any) => {
+  const { t } = useTranslation();
   const { reportData, childAgeMonths = 12 } = route.params;
 
   // Select the personalised plan once
@@ -35,15 +37,15 @@ export const HomeActivityPlanScreen = ({ route, navigation }: any) => {
       await saveHomeActivityCompletion(reportData.childId, weekId, completions);
       Alert.alert('Progress Saved!', 'Your activity checklist has been saved.');
     } catch (error) {
-      Alert.alert('Error', 'Could not save progress. Please try again.');
+      Alert.alert(t('activities.progressError', 'Error'), t('activities.progressErrorDesc', 'Could not save progress. Please try again.'));
     }
   };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.header}>Your Weekly Activity Plan</Text>
+      <Text style={styles.header}>{t('report.planTitle', 'Your Weekly Activity Plan')}</Text>
       <Text style={styles.subtitle}>
-        Here are {weeklyPlan.length} activities picked just for your child. Try to do one each day — every little bit counts!
+        {t('report.planSubtitle', 'Here are activities picked just for your child. Try to do one each day — every little bit counts!')}
       </Text>
 
       {/* ── Progress indicator ───────────────────────────────────── */}
@@ -57,7 +59,7 @@ export const HomeActivityPlanScreen = ({ route, navigation }: any) => {
           />
         </View>
         <Text style={styles.progressText}>
-          {completedCount} / {weeklyPlan.length} done
+          {completedCount} / {weeklyPlan.length} {t('activities.done', 'done')}
         </Text>
       </View>
 
@@ -94,11 +96,11 @@ export const HomeActivityPlanScreen = ({ route, navigation }: any) => {
                     completions[activity.id] && styles.activityTitleDone,
                   ]}
                 >
-                  {activity.title}
+                  {t(`activities.${activity.id}_title`, activity.title)}
                 </Text>
-                <Text style={styles.activityDesc}>{activity.description}</Text>
+                <Text style={styles.activityDesc}>{t(`activities.${activity.id}_desc`, activity.description)}</Text>
                 <Text style={styles.activityMeta}>
-                  ⏱ {activity.durationMinutes} min  •  Target: {activity.targetSkill}
+                  ⏱ {activity.durationMinutes} {t('activities.min', 'min')}  •  {t('activities.target', 'Target')}: {t(`activities.skill_${activity.targetSkill}`, activity.targetSkill)}
                 </Text>
               </View>
             </View>
@@ -108,7 +110,7 @@ export const HomeActivityPlanScreen = ({ route, navigation }: any) => {
 
       {/* ── Save progress ────────────────────────────────────────── */}
       <AccessibleButton
-        title="Save My Progress"
+        title={t('common.save', 'Save My Progress')}
         onPress={handleSaveProgress}
         style={styles.saveButton}
       />
@@ -116,14 +118,14 @@ export const HomeActivityPlanScreen = ({ route, navigation }: any) => {
       {/* ── Reassessment note ────────────────────────────────────── */}
       <View style={styles.reassessmentBox}>
         <Text style={styles.reassessmentText}>
-          📅 {reportData.overallRiskCategory === 'Low'
-            ? 'Great progress! We\'ll check in again in 6 months.'
-            : 'We recommend following up with a specialist and reassessing in 3 months.'}
+          {reportData.overallRiskCategory === 'Low'
+            ? t('activities.reassessmentLow', '📅 Great progress! We\'ll check in again in 6 months.')
+            : t('activities.reassessmentHigh', '📅 We recommend following up with a specialist and reassessing in 3 months.')}
         </Text>
       </View>
 
       <AccessibleButton
-        title="Back to Report"
+        title={t('common.back', 'Back to Report')}
         variant="accent"
         onPress={() => navigation.goBack()}
         style={styles.backButton}

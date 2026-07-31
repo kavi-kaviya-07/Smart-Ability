@@ -22,22 +22,22 @@ export const ProfileScreen = ({ navigation }: any) => {
 
       {/* ── Language toggle ───────────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.cardTitle}>Language</Text>
+        <Text style={styles.cardTitle}>{t('profile.languageTitle', 'Language')}</Text>
         <AccessibleButton 
-          title={`Switch Language (${i18n.language.toUpperCase()})`} 
+          title={`${t('profile.switchLang', 'Switch Language')} (${i18n.language.toUpperCase()})`} 
           onPress={toggleLanguage}
         />
       </Card>
 
       {/* ── Clinician Mode toggle ────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.cardTitle}>Clinician Mode</Text>
+        <Text style={styles.cardTitle}>{t('profile.clinicianTitle', 'Clinician Mode')}</Text>
         <Text style={styles.cardDescription}>
-          Enable this to access the detailed clinical report view with raw data, signal values, and a notes field.
+          {t('profile.clinicianDesc', 'Enable this to access the detailed clinical report view with raw data, signal values, and a notes field.')}
         </Text>
         <View style={styles.toggleRow}>
           <Text style={styles.toggleLabel}>
-            {clinicianMode ? 'Enabled' : 'Disabled'}
+            {clinicianMode ? t('profile.enabled', 'Enabled') : t('profile.disabled', 'Disabled')}
           </Text>
           <Switch
             value={clinicianMode}
@@ -51,7 +51,7 @@ export const ProfileScreen = ({ navigation }: any) => {
       {clinicianMode && (
         <Card style={styles.card}>
           <Text style={styles.cardDescription}>
-            To view a clinician report, complete an assessment first. The clinician view will be accessible from the Parent Report screen.
+            {t('profile.clinicianNote', 'To view a clinician report, complete an assessment first. The clinician view will be accessible from the Parent Report screen.')}
           </Text>
         </Card>
       )}

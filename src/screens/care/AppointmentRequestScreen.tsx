@@ -7,6 +7,7 @@ import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { createReferral, updateReferralStatus, ReferralData } from '../../services/firebase/referralService';
 import { CareCenter } from '../../data/careNetworkDirectory';
+import { useTranslation } from 'react-i18next';
 
 const REFERRAL_STEPS: ReferralData['status'][] = ['Requested', 'Confirmed', 'Completed'];
 
@@ -18,6 +19,7 @@ const REFERRAL_STEPS: ReferralData['status'][] = ['Requested', 'Confirmed', 'Com
  * Shows a stepper to track referral status after submission.
  */
 export const AppointmentRequestScreen = ({ route, navigation }: any) => {
+  const { t } = useTranslation();
   const { centre } = route.params as { centre: CareCenter };
 
   // Form state
@@ -54,7 +56,7 @@ export const AppointmentRequestScreen = ({ route, navigation }: any) => {
       setReferralId(id);
       setSubmitted(true);
     } catch (error) {
-      Alert.alert('Error', 'Failed to submit appointment request. Please try again.');
+      Alert.alert(t('common.error', 'Error'), t('common.error', 'Failed to submit appointment request. Please try again.'));
     }
     setSubmitting(false);
   };
@@ -76,9 +78,9 @@ export const AppointmentRequestScreen = ({ route, navigation }: any) => {
   if (submitted) {
     return (
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <Text style={styles.header}>Appointment Requested! ✅</Text>
+        <Text style={styles.header}>{t('care.success', 'Appointment Requested! ✅')}</Text>
         <Text style={styles.subtitle}>
-          Your request has been sent to {centre.name}. They will reach out to confirm.
+          {t('care.successMsg', 'Your request has been sent successfully. The centre will contact you to confirm the exact time.')}
         </Text>
 
         {/* ── Status stepper ──────────────────────────────────────── */}
@@ -131,15 +133,15 @@ export const AppointmentRequestScreen = ({ route, navigation }: any) => {
   // ── Pre-submit: Appointment form ───────────────────────────────
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.header}>Request Appointment</Text>
-      <Text style={styles.subtitle}>at {centre.name}</Text>
+      <Text style={styles.header}>{t('care.bookAppt', 'Request Appointment')}</Text>
+      <Text style={styles.subtitle}>{t('care.bookSubtitle', 'Please fill out this form to request a follow-up appointment.')}</Text>
 
       {/* Preferred date range */}
       <Card style={styles.card}>
-        <Text style={styles.cardTitle}>Preferred Date Range</Text>
+        <Text style={styles.cardTitle}>{t('care.prefDate', 'Preferred Date Range')}</Text>
         <TextInput
           style={styles.input}
-          placeholder="e.g. Aug 5 – Aug 12, mornings preferred"
+          placeholder="e.g. Aug 5 – Aug 12"
           placeholderTextColor={colors.textSecondary}
           value={preferredDate}
           onChangeText={setPreferredDate}
@@ -148,10 +150,10 @@ export const AppointmentRequestScreen = ({ route, navigation }: any) => {
 
       {/* Note to centre */}
       <Card style={styles.card}>
-        <Text style={styles.cardTitle}>Note to Centre (optional)</Text>
+        <Text style={styles.cardTitle}>{t('care.reason', 'Reason for Visit')}</Text>
         <TextInput
           style={[styles.input, styles.multilineInput]}
-          placeholder="Any additional information you'd like to share..."
+          placeholder={t('care.reasonPlaceholder', 'Briefly describe your concern or reference your screening results...')}
           placeholderTextColor={colors.textSecondary}
           value={note}
           onChangeText={setNote}
@@ -179,7 +181,7 @@ export const AppointmentRequestScreen = ({ route, navigation }: any) => {
 
       {/* Submit */}
       <AccessibleButton
-        title={submitting ? 'Submitting...' : 'Submit Request'}
+        title={submitting ? t('common.saving', 'Submitting...') : t('care.submitRequest', 'Submit Request')}
         onPress={handleSubmit}
         disabled={submitting}
         style={styles.submitButton}

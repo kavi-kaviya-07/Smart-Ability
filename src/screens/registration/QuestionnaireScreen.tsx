@@ -15,65 +15,67 @@ import {
   getRecommendedActivities
 } from '../../utils/riskScoring';
 import { saveRiskProfile } from '../../services/firebase/childrenService';
+import { useTranslation } from 'react-i18next';
 
 const QUESTIONS = [
   {
     id: 'birthHistory',
-    title: 'Did the child have a premature birth or birth complications?',
-    tooltip: 'Premature birth can sometimes delay early development milestones.',
-    options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }]
+    title: 'questionnaire.q1_title',
+    tooltip: 'questionnaire.q1_tooltip',
+    options: [{ label: 'questionnaire.opt_yes', value: 'yes' }, { label: 'questionnaire.opt_no', value: 'no' }]
   },
   {
     id: 'familyHistory',
-    title: 'Is there a family history of hearing loss or speech delay?',
-    tooltip: 'Genetics can play a role in speech and hearing development.',
-    options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }]
+    title: 'questionnaire.q2_title',
+    tooltip: 'questionnaire.q2_tooltip',
+    options: [{ label: 'questionnaire.opt_yes', value: 'yes' }, { label: 'questionnaire.opt_no', value: 'no' }]
   },
   {
     id: 'nicuAdmission',
-    title: 'Was the child admitted to the NICU after birth?',
-    tooltip: 'NICU stays can be an indicator for closer developmental monitoring.',
-    options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }]
+    title: 'questionnaire.q3_title',
+    tooltip: 'questionnaire.q3_tooltip',
+    options: [{ label: 'questionnaire.opt_yes', value: 'yes' }, { label: 'questionnaire.opt_no', value: 'no' }]
   },
   {
     id: 'responseToSounds',
-    title: 'Did the child respond to loud sounds as an infant?',
-    tooltip: 'Responding to sounds is an early sign of healthy hearing.',
-    options: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }, { label: 'Unsure', value: 'unsure' }]
+    title: 'questionnaire.q4_title',
+    tooltip: 'questionnaire.q4_tooltip',
+    options: [{ label: 'questionnaire.opt_yes', value: 'yes' }, { label: 'questionnaire.opt_no', value: 'no' }, { label: 'questionnaire.opt_unsure', value: 'unsure' }]
   },
   {
     id: 'babblingAge',
-    title: 'At what age did the child start babbling (e.g., "ba-ba", "ma-ma")?',
-    tooltip: 'Babbling is the first step toward spoken words.',
+    title: 'questionnaire.q5_title',
+    tooltip: 'questionnaire.q5_tooltip',
     options: [
-      { label: 'Before 6 months', value: 'before_6mo' },
-      { label: '6-12 months', value: '6_12mo' },
-      { label: 'After 12 months', value: 'after_12mo' },
-      { label: 'Not yet', value: 'not_yet' }
+      { label: 'questionnaire.opt_before_6mo', value: 'before_6mo' },
+      { label: 'questionnaire.opt_6_12mo', value: '6_12mo' },
+      { label: 'questionnaire.opt_after_12mo', value: 'after_12mo' },
+      { label: 'questionnaire.opt_not_yet', value: 'not_yet' }
     ]
   },
   {
     id: 'spokenWords',
-    title: 'How many spoken words does the child currently use? (For age 12mo+)',
-    tooltip: 'A growing vocabulary indicates healthy speech development.',
-    options: [{ label: 'Many words', value: 'many' }, { label: 'A few words', value: 'few' }, { label: 'None', value: 'none' }]
+    title: 'questionnaire.q6_title',
+    tooltip: 'questionnaire.q6_tooltip',
+    options: [{ label: 'questionnaire.opt_many', value: 'many' }, { label: 'questionnaire.opt_few', value: 'few' }, { label: 'questionnaire.opt_none', value: 'none' }]
   },
   {
     id: 'eyeContact',
-    title: 'Does the child make eye contact during interaction?',
-    tooltip: 'Eye contact is a key part of social communication and attention.',
-    options: [{ label: 'Always', value: 'always' }, { label: 'Sometimes', value: 'sometimes' }, { label: 'Rarely', value: 'rarely' }]
+    title: 'questionnaire.q7_title',
+    tooltip: 'questionnaire.q7_tooltip',
+    options: [{ label: 'questionnaire.opt_always', value: 'always' }, { label: 'questionnaire.opt_sometimes', value: 'sometimes' }, { label: 'questionnaire.opt_rarely', value: 'rarely' }]
   },
   {
     id: 'parentConcern',
-    title: 'What is your overall concern level regarding the child\'s development?',
-    tooltip: 'Parents are often the first to notice if something seems off.',
-    options: [{ label: 'High', value: 'high' }, { label: 'Medium', value: 'medium' }, { label: 'Low', value: 'low' }]
+    title: 'questionnaire.q8_title',
+    tooltip: 'questionnaire.q8_tooltip',
+    options: [{ label: 'questionnaire.opt_high', value: 'high' }, { label: 'questionnaire.opt_medium', value: 'medium' }, { label: 'questionnaire.opt_low', value: 'low' }]
   }
 ];
 
 export const QuestionnaireScreen = ({ route, navigation }: any) => {
   const { childId, dob } = route.params;
+  const { t } = useTranslation();
   
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Partial<QuestionnaireAnswers>>({});
@@ -88,7 +90,7 @@ export const QuestionnaireScreen = ({ route, navigation }: any) => {
 
   const handleNext = async () => {
     if (!answers[question.id as keyof QuestionnaireAnswers]) {
-      Alert.alert('Required', 'Please select an answer to proceed.');
+      Alert.alert(t('questionnaire.required_title', 'Required'), t('questionnaire.required_msg', 'Please select an answer to proceed.'));
       return;
     }
 
@@ -125,10 +127,10 @@ export const QuestionnaireScreen = ({ route, navigation }: any) => {
 
       setLoading(false);
       Alert.alert(
-        'Assessment Complete', 
-        `Risk Score: ${score}\nNext Activities: ${recommendedActivities.join(', ')}`,
+        t('questionnaire.complete_title', 'Assessment Complete'), 
+        t('questionnaire.complete_msg', 'Risk Score: {{score}}\nNext Activities: {{activities}}', { score, activities: recommendedActivities.join(', ') }),
         [{ 
-          text: 'Start Activities', 
+          text: t('questionnaire.start_activities', 'Start Activities'), 
           onPress: () => navigation.navigate('Instruction', {
             childId,
             activities: recommendedActivities,
@@ -138,7 +140,7 @@ export const QuestionnaireScreen = ({ route, navigation }: any) => {
       );
     } catch (error) {
       setLoading(false);
-      Alert.alert('Error', 'Failed to save assessment. Please try again.');
+      Alert.alert(t('common.error', 'Error'), t('questionnaire.save_error', 'Failed to save assessment. Please try again.'));
     }
   };
 
@@ -148,7 +150,7 @@ export const QuestionnaireScreen = ({ route, navigation }: any) => {
       
       <Card style={styles.card}>
         <View style={styles.headerRow}>
-          <Text style={styles.title}>{question.title}</Text>
+          <Text style={styles.title}>{t(question.title)}</Text>
           <AccessibleButton 
             title=""
             variant="secondary"
@@ -161,7 +163,7 @@ export const QuestionnaireScreen = ({ route, navigation }: any) => {
 
         {showTooltip && (
           <View style={styles.tooltipBox}>
-            <Text style={styles.tooltipText}>{question.tooltip}</Text>
+            <Text style={styles.tooltipText}>{t(question.tooltip)}</Text>
           </View>
         )}
 
@@ -169,7 +171,7 @@ export const QuestionnaireScreen = ({ route, navigation }: any) => {
           {question.options.map((opt) => (
             <OptionCard
               key={opt.value}
-              label={opt.label}
+              label={t(opt.label)}
               selected={answers[question.id as keyof QuestionnaireAnswers] === opt.value}
               onPress={() => handleSelect(opt.value)}
             />
@@ -179,13 +181,13 @@ export const QuestionnaireScreen = ({ route, navigation }: any) => {
 
       <View style={styles.footerRow}>
         <AccessibleButton 
-          title="Back" 
+          title={t('common.back', 'Back')} 
           variant="secondary"
           onPress={handleBack}
           style={styles.footerButton}
         />
         <AccessibleButton 
-          title={currentStep === QUESTIONS.length - 1 ? (loading ? 'Saving...' : 'Finish') : 'Next'} 
+          title={currentStep === QUESTIONS.length - 1 ? (loading ? t('common.saving', 'Saving...') : t('common.finish', 'Finish')) : t('common.next', 'Next')} 
           onPress={handleNext}
           disabled={loading}
           style={styles.footerButton}

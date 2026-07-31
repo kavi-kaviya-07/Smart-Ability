@@ -7,6 +7,7 @@ import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
 import { CARE_NETWORK_DIRECTORY, ALL_DISTRICTS, ALL_TYPES, CareCenter } from '../data/careNetworkDirectory';
 import { GOVERNMENT_SCHEMES } from '../data/governmentSchemes';
+import { useTranslation } from 'react-i18next';
 
 /**
  * CARE NETWORK SCREEN
@@ -16,6 +17,7 @@ import { GOVERNMENT_SCHEMES } from '../data/governmentSchemes';
  * Also surfaces a Government Schemes info card.
  */
 export const CareNetworkScreen = ({ navigation, route }: any) => {
+  const { t } = useTranslation();
   // Filters
   const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<string | null>(null);
@@ -47,23 +49,23 @@ export const CareNetworkScreen = ({ navigation, route }: any) => {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* ── Government Schemes card ──────────────────────────────── */}
       <Card style={styles.schemesCard}>
-        <Text style={styles.schemesTitle}>🏛️ Government Schemes You May Be Eligible For</Text>
+        <Text style={styles.schemesTitle}>{t('network.schemesTitle', '🏛️ Government Schemes You May Be Eligible For')}</Text>
         {GOVERNMENT_SCHEMES.map((scheme) => (
           <View key={scheme.id} style={styles.schemeRow}>
-            <Text style={styles.schemeName}>{scheme.shortName}</Text>
-            <Text style={styles.schemeDesc}>{scheme.description}</Text>
+            <Text style={styles.schemeName}>{t(`network.${scheme.id}_title`, scheme.shortName)}</Text>
+            <Text style={styles.schemeDesc}>{t(`network.${scheme.id}`, scheme.description)}</Text>
           </View>
         ))}
       </Card>
 
       {/* ── Filters ──────────────────────────────────────────────── */}
-      <Text style={styles.sectionTitle}>Find a Centre Near You</Text>
+      <Text style={styles.sectionTitle}>{t('network.findTitle', 'Find a Centre Near You')}</Text>
 
       {/* District filter */}
-      <Text style={styles.filterLabel}>Filter by District</Text>
+      <Text style={styles.filterLabel}>{t('network.filterDistrict', 'Filter by District')}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
         <FilterChip
-          label="All"
+          label={t('network.all', 'All')}
           selected={selectedDistrict === null}
           onPress={() => setSelectedDistrict(null)}
         />
@@ -78,26 +80,26 @@ export const CareNetworkScreen = ({ navigation, route }: any) => {
       </ScrollView>
 
       {/* Type filter */}
-      <Text style={styles.filterLabel}>Filter by Type</Text>
+      <Text style={styles.filterLabel}>{t('network.filterType', 'Filter by Type')}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
         <FilterChip
-          label="All"
+          label={t('network.all', 'All')}
           selected={selectedType === null}
           onPress={() => setSelectedType(null)}
         />
-        {ALL_TYPES.map((t) => (
+        {ALL_TYPES.map((typeKey) => (
           <FilterChip
-            key={t}
-            label={t}
-            selected={selectedType === t}
-            onPress={() => setSelectedType(t)}
+            key={typeKey}
+            label={t(`network.type_${typeKey}`, typeKey)}
+            selected={selectedType === typeKey}
+            onPress={() => setSelectedType(typeKey)}
           />
         ))}
       </ScrollView>
 
       {/* ── Results count ────────────────────────────────────────── */}
       <Text style={styles.resultCount}>
-        {filteredCentres.length} centre{filteredCentres.length !== 1 ? 's' : ''} found
+        {t('network.found', '{{count}} centre(s) found', { count: filteredCentres.length })}
       </Text>
 
       {/* ── Centre cards ─────────────────────────────────────────── */}
@@ -113,12 +115,12 @@ export const CareNetworkScreen = ({ navigation, route }: any) => {
               <View style={styles.badgeRow}>
                 {centre.isFree && (
                   <View style={styles.freeBadge}>
-                    <Text style={styles.freeBadgeText}>Free</Text>
+                    <Text style={styles.freeBadgeText}>{t('network.free', 'Free')}</Text>
                   </View>
                 )}
                 {centre.isGovernment && (
                   <View style={styles.govtBadge}>
-                    <Text style={styles.govtBadgeText}>Govt</Text>
+                    <Text style={styles.govtBadgeText}>{t('network.govt', 'Govt')}</Text>
                   </View>
                 )}
               </View>
@@ -135,7 +137,7 @@ export const CareNetworkScreen = ({ navigation, route }: any) => {
       {filteredCentres.length === 0 && (
         <Card style={styles.emptyCard}>
           <Text style={styles.emptyText}>
-            No centres found with these filters. Try broadening your search.
+            {t('network.noCentres', 'No centres found with these filters. Try broadening your search.')}
           </Text>
         </Card>
       )}

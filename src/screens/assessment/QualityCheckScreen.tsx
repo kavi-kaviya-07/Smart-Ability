@@ -6,9 +6,11 @@ import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { uploadAssessmentVideo, saveAssessmentMetadata } from '../../services/firebase/assessmentService';
+import { useTranslation } from 'react-i18next';
 
 export const QualityCheckScreen = ({ route, navigation }: any) => {
   const { childId, activities, currentActivityIndex, activityId, videoUri } = route.params;
+  const { t } = useTranslation();
   
   const [checking, setChecking] = useState(true);
   const [qualityPassed, setQualityPassed] = useState(false);
@@ -54,7 +56,7 @@ export const QualityCheckScreen = ({ route, navigation }: any) => {
       proceedToNextActivity();
     } catch (error) {
       setUploading(false);
-      Alert.alert('Upload Failed', 'There was an error saving your video. Please try again.');
+      Alert.alert(t('quality.upload_failed', 'Upload Failed'), t('quality.upload_error', 'There was an error saving your video. Please try again.'));
     }
   };
 
@@ -68,7 +70,10 @@ export const QualityCheckScreen = ({ route, navigation }: any) => {
       });
     } else {
       // All activities complete, go to Analysis
-      navigation.navigate('Analysis');
+      navigation.navigate('Analysis', {
+        childId,
+        activities
+      });
     }
   };
 
@@ -76,7 +81,7 @@ export const QualityCheckScreen = ({ route, navigation }: any) => {
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.statusText}>Checking video quality...</Text>
+        <Text style={styles.statusText}>{t('quality.checking', 'Checking video quality...')}</Text>
       </View>
     );
   }
@@ -86,10 +91,10 @@ export const QualityCheckScreen = ({ route, navigation }: any) => {
       <Card style={styles.card}>
         {qualityPassed ? (
           <>
-            <Text style={styles.title}>Great Job!</Text>
-            <Text style={styles.message}>The video looks good and clear.</Text>
+            <Text style={styles.title}>{t('quality.great_job', 'Great Job!')}</Text>
+            <Text style={styles.message}>{t('quality.good_video', 'The video looks good and clear.')}</Text>
             <AccessibleButton 
-              title={uploading ? "Saving..." : "Continue"} 
+              title={uploading ? t('common.saving', 'Saving...') : t('common.continue', 'Continue')} 
               onPress={handleContinue}
               disabled={uploading}
               style={styles.button}
@@ -97,12 +102,12 @@ export const QualityCheckScreen = ({ route, navigation }: any) => {
           </>
         ) : (
           <>
-            <Text style={[styles.title, { color: colors.error }]}>Let's Try Again</Text>
+            <Text style={[styles.title, { color: colors.error }]}>{t('quality.try_again', "Let's Try Again")}</Text>
             <Text style={styles.message}>
-              We couldn't see your child's face clearly. Please try to use better lighting and keep the camera steady.
+              {t('quality.bad_video', "We couldn't see your child's face clearly. Please try to use better lighting and keep the camera steady.")}
             </Text>
             <AccessibleButton 
-              title="Record Again" 
+              title={t('quality.record_again', 'Record Again')} 
               variant="accent"
               onPress={handleRetry}
               style={styles.button}

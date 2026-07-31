@@ -3,17 +3,18 @@ import { View, Text, StyleSheet, Animated, Alert } from 'react-native';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
-import { extractSignalsFromVideo } from '../../utils/ai/signalExtractor';
-import { mapSignalsToCommunicationMatrix, generateObservations, calculateFinalRisk } from '../../utils/ai/communicationMatrixMapper';
 import { saveAssessmentReport, calculateNextReassessmentDate, updateChildReassessmentDate } from '../../services/firebase/assessmentService';
-
-// Mock baseline score to pass in for demo purposes. In a real app, we'd pull this from Firestore
-const MOCK_BASELINE_SCORE = 45; 
+import { getLatestRiskProfile } from '../../services/firebase/childrenService';
+import { generateClinicalReport } from '../../utils/ai/geminiClient';
+import { CommunicationMatrixLevel } from '../../utils/ai/models';
+import { useTranslation } from 'react-i18next';
 
 export const AnalysisScreen = ({ route, navigation }: any) => {
+  const { t, i18n } = useTranslation();
   const { childId = 'mock_child', activities = ['response_to_name'] } = route.params || {};
   
-  const [status, setStatus] = useState('Extracting frames...');
+  
+  const [status, setStatus] = useState(t('analysis.generating', 'Generating assessment...'));
   
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -31,58 +32,51 @@ export const AnalysisScreen = ({ route, navigation }: any) => {
 
   const runAnalysis = async () => {
     try {
-      let combinedObservations: string[] = [];
-      let totalConfidence = 0;
-      let finalMatrixLevel = null;
-
-      // 1. Process each video
-      for (const activityId of activities) {
-        setStatus(`Analyzing ${activityId.replace('_', ' ')}...`);
-        
-        // Simulate extracting signals
-        const signals = await extractSignalsFromVideo("mock_uri", activityId, MOCK_BASELINE_SCORE);
-        
-        // Accumulate confidence
-        totalConfidence += signals.confidenceScore;
-        
-        // Map signals to matrix level
-        finalMatrixLevel = mapSignalsToCommunicationMatrix(signals);
-        
-        // Generate observations
-        const observations = generateObservations(signals);
-        combinedObservations = [...combinedObservations, ...observations];
+      setStatus('Fetching child development profile...');
+      const riskProfile = await getLatestRiskProfile(childId);
+      
+      if (!riskProfile) {
+         throw new Error(t('analysis.missing_profile', "Could not find the child's development profile."));
       }
 
-      setStatus('Finalizing report...');
+      setStatus('Google Gemini 1.5 is analyzing the data...');
       
-      // Calculate final averages
-      const avgConfidence = Math.round(totalConfidence / activities.length);
-      const riskCategory = calculateFinalRisk(MOCK_BASELINE_SCORE, finalMatrixLevel as any);
+      // We pass 12 months as a default since we didn't fetch the child profile dob for this demo,
+      // but in production we would pass the actual age.
+      const aiResponse = await generateClinicalReport(riskProfile, 12, i18n.language);
+      
+      setStatus('Finalizing report...');
+
+      // Map numerical matrix level from AI back to Enum
+      const matrixLevels = Object.values(CommunicationMatrixLevel);
+      // AI returns 1 to 7. Enums are indexed (Unknown is last, so we bound it)
+      const matrixIndex = Math.min(Math.max(aiResponse.matrixLevel - 1, 0), 6);
+      const finalMatrixLevel = matrixLevels[matrixIndex];
 
       const reportData = {
         childId,
         assessmentId: `session-${Date.now()}`,
         timestamp: new Date().toISOString(),
-        overallRiskCategory: riskCategory,
-        aiConfidenceScore: avgConfidence,
+        overallRiskCategory: aiResponse.riskCategory,
+        aiConfidenceScore: aiResponse.confidenceScore,
         communicationMatrixLevel: finalMatrixLevel,
-        observations: combinedObservations
+        observations: [...aiResponse.developmentalObservations, ...aiResponse.hearingObservations]
       };
 
       // 2. Save report
       await saveAssessmentReport(childId, reportData.assessmentId, reportData);
 
       // 2b. Compute and save next reassessment date
-      const nextReassessmentDate = calculateNextReassessmentDate(riskCategory as any);
+      const nextReassessmentDate = calculateNextReassessmentDate(aiResponse.riskCategory as any);
       await updateChildReassessmentDate(childId, nextReassessmentDate.toISOString());
 
       // 3. Navigate to parent report
       navigation.replace('ParentReport', { reportData, childAgeMonths: 12 });
       
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      Alert.alert('Analysis Failed', 'There was an error analyzing the videos.', [
-        { text: 'Back to Home', onPress: () => navigation.navigate('Main') }
+      Alert.alert(t('common.error', 'Analysis Failed'), error.message || t('analysis.ai_error', 'There was an error analyzing the videos with Gemini.'), [
+        { text: t('common.home', 'Back to Home'), onPress: () => navigation.navigate('Main') }
       ]);
     }
   };
@@ -91,12 +85,8 @@ export const AnalysisScreen = ({ route, navigation }: any) => {
     <View style={styles.container}>
       <Animated.View style={[styles.pulseCircle, { transform: [{ scale: pulseAnim }] }]} />
       
-      <Text style={styles.title}>AI Analysis in Progress</Text>
+      <Text style={styles.title}>{t('analysis.title', 'AI Analysis in Progress')}</Text>
       <Text style={styles.statusText}>{status}</Text>
-      
-      <Text style={styles.message}>
-        We are securely processing the recordings using on-device models. This usually takes around 15 seconds.
-      </Text>
     </View>
   );
 };
@@ -128,6 +118,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.bold,
     color: colors.primary,
     marginBottom: spacing.lg,
+    textAlign: 'center'
   },
   message: {
     fontSize: typography.sizes.md,

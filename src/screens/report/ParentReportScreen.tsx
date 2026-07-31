@@ -5,6 +5,7 @@ import { AccessibleButton } from '../../components/AccessibleButton';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
+import { useTranslation } from 'react-i18next';
 
 // ── Calm, non-alarming risk badge colours ──────────────────────────
 // Deliberately avoids red — it frightens parents.
@@ -21,6 +22,7 @@ const RISK_EXPLANATIONS: Record<string, string> = {
 };
 
 export const ParentReportScreen = ({ route, navigation }: any) => {
+  const { t } = useTranslation();
   const { reportData, childAgeMonths = 12 } = route.params;
   const risk = reportData.overallRiskCategory as string;
   const badgeColor = RISK_BADGE_COLORS[risk] || RISK_BADGE_COLORS.Moderate;
@@ -30,22 +32,22 @@ export const ParentReportScreen = ({ route, navigation }: any) => {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* ── Friendly summary ─────────────────────────────────────── */}
-      <Text style={styles.friendlyTitle}>Your child's screening is complete 🎉</Text>
+      <Text style={styles.friendlyTitle}>{t('report.friendlyTitle', "Your child's screening is complete 🎉")}</Text>
       <Text style={styles.subtitle}>
-        Thank you for taking the time to do this. Here is what we found.
+        {t('report.subtitle', 'Thank you for taking the time to do this. Here is what we found.')}
       </Text>
 
       {/* ── Risk badge ───────────────────────────────────────────── */}
       <View style={[styles.riskBadge, { backgroundColor: badgeColor.bg }]}>
         <Text style={[styles.riskBadgeText, { color: badgeColor.text }]}>
-          {risk} Indication
+          {t('report.indication', '{{risk}} Indication', { risk: t(`analysis.${risk.toLowerCase()}`, risk) })}
         </Text>
       </View>
-      <Text style={styles.riskExplanation}>{RISK_EXPLANATIONS[risk]}</Text>
+      <Text style={styles.riskExplanation}>{t(`risk_exp.${risk}`, RISK_EXPLANATIONS[risk])}</Text>
 
       {/* ── Observations ─────────────────────────────────────────── */}
       <Card style={styles.observationsCard}>
-        <Text style={styles.sectionTitle}>What We Noticed</Text>
+        <Text style={styles.sectionTitle}>{t('report.whatWeNoticed', 'What We Noticed')}</Text>
         {reportData.observations.map((obs: string, idx: number) => (
           <View key={idx} style={styles.observationRow}>
             <Text style={styles.bullet}>•</Text>
@@ -56,26 +58,26 @@ export const ParentReportScreen = ({ route, navigation }: any) => {
 
       {/* ── What happens next ────────────────────────────────────── */}
       <Card style={styles.nextStepsCard}>
-        <Text style={styles.sectionTitle}>What Happens Next</Text>
+        <Text style={styles.sectionTitle}>{t('report.whatHappensNext', 'What Happens Next')}</Text>
 
         <Text style={styles.nextStepText}>
-          📋  We have prepared a personalised weekly activity plan to practise at home.
+          {t('report.plan_text', '📋 We have prepared a personalised weekly activity plan to practise at home.')}
         </Text>
 
         {isLowRisk ? (
           <Text style={styles.nextStepText}>
-            📅  We will check in again in 6 months. See you then!
+            {t('report.lowRiskText', '📅 We will check in again in 6 months. See you then!')}
           </Text>
         ) : (
           <Text style={styles.nextStepText}>
-            🤝  We recommend connecting with a specialist from our Care Network for a detailed evaluation.
+            {t('report.highRiskText', '🤝 We recommend connecting with a specialist from our Care Network for a detailed evaluation.')}
           </Text>
         )}
       </Card>
 
       {/* ── Action buttons ───────────────────────────────────────── */}
       <AccessibleButton
-        title="View Home Activity Plan"
+        title={t('report.viewPlan', 'View Home Activity Plan')}
         onPress={() => navigation.navigate('HomeActivityPlan', {
           reportData,
           childAgeMonths,
@@ -85,7 +87,7 @@ export const ParentReportScreen = ({ route, navigation }: any) => {
 
       {!isLowRisk && (
         <AccessibleButton
-          title="Connect to Care Network"
+          title={t('report.connectCare', 'Connect to Care Network')}
           variant="accent"
           onPress={() => navigation.navigate('Main', { screen: 'Network' })}
           style={styles.careButton}
@@ -94,7 +96,7 @@ export const ParentReportScreen = ({ route, navigation }: any) => {
 
       {/* ── Clinician mode access (for demo) ─────────────────────── */}
       <AccessibleButton
-        title="View Clinician Report"
+        title={t('report.viewClinician', 'View Clinician Report')}
         variant="accent"
         onPress={() => navigation.navigate('ClinicianReport', { reportData })}
         style={styles.clinicianButton}
@@ -102,7 +104,7 @@ export const ParentReportScreen = ({ route, navigation }: any) => {
 
       {/* ── Return to Home ───────────────────────────────────────── */}
       <AccessibleButton
-        title="Return to Home"
+        title={t('report.returnHome', 'Return to Home')}
         variant="secondary"
         onPress={() => navigation.navigate('Main')}
         style={styles.homeButton}
@@ -111,7 +113,7 @@ export const ParentReportScreen = ({ route, navigation }: any) => {
       {/* ── Disclaimer ───────────────────────────────────────────── */}
       <View style={styles.disclaimerBox}>
         <Text style={styles.disclaimerText}>
-          ⚕️ This is a screening tool, not a medical diagnosis. Please consult a qualified professional for confirmation.
+          {t('report.disclaimer', '⚕️ This is a screening tool, not a medical diagnosis. Please consult a qualified professional for confirmation.')}
         </Text>
       </View>
     </ScrollView>

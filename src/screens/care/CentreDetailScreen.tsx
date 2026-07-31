@@ -6,6 +6,7 @@ import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { CareCenter } from '../../data/careNetworkDirectory';
+import { useTranslation } from 'react-i18next';
 
 /**
  * CENTRE DETAIL SCREEN
@@ -14,6 +15,7 @@ import { CareCenter } from '../../data/careNetworkDirectory';
  * Includes a "Request Appointment" CTA.
  */
 export const CentreDetailScreen = ({ route, navigation }: any) => {
+  const { t } = useTranslation();
   const { centre } = route.params as { centre: CareCenter };
 
   const handleCall = () => {
@@ -21,7 +23,7 @@ export const CentreDetailScreen = ({ route, navigation }: any) => {
     Linking.canOpenURL(url)
       .then((supported) => {
         if (supported) Linking.openURL(url);
-        else Alert.alert('Cannot make call', 'Phone calls are not supported on this device.');
+        else Alert.alert(t('care.cannotCallTitle', 'Cannot make call'), t('care.cannotCallMsg', 'Phone calls are not supported on this device.'));
       });
   };
 
@@ -33,32 +35,32 @@ export const CentreDetailScreen = ({ route, navigation }: any) => {
       <View style={styles.badgeRow}>
         {centre.isFree && (
           <View style={styles.freeBadge}>
-            <Text style={styles.freeBadgeText}>Free Services</Text>
+            <Text style={styles.freeBadgeText}>{t('care.freeServices', 'Free Services')}</Text>
           </View>
         )}
         {centre.isGovernment && (
           <View style={styles.govtBadge}>
-            <Text style={styles.govtBadgeText}>Government</Text>
+            <Text style={styles.govtBadgeText}>{t('care.government', 'Government')}</Text>
           </View>
         )}
         <View style={styles.typeBadge}>
-          <Text style={styles.typeBadgeText}>{centre.type}</Text>
+          <Text style={styles.typeBadgeText}>{t(`network.type_${centre.type}`, centre.type)}</Text>
         </View>
       </View>
 
       {/* ── Address ──────────────────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.cardTitle}>📍 Address</Text>
+        <Text style={styles.cardTitle}>{t('care.address', '📍 Address')}</Text>
         <Text style={styles.cardValue}>{centre.address}</Text>
-        <Text style={styles.cardValue}>District: {centre.district}</Text>
+        <Text style={styles.cardValue}>{t('care.district', 'District: {{district}}', { district: centre.district })}</Text>
       </Card>
 
       {/* ── Contact ──────────────────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.cardTitle}>📞 Contact</Text>
+        <Text style={styles.cardTitle}>{t('care.contact', '📞 Contact')}</Text>
         <Text style={styles.cardValue}>{centre.contactNumber}</Text>
         <AccessibleButton
-          title="Call Now"
+          title={t('care.callNow', 'Call Now')}
           onPress={handleCall}
           style={styles.callButton}
         />
@@ -66,7 +68,7 @@ export const CentreDetailScreen = ({ route, navigation }: any) => {
 
       {/* ── Services ─────────────────────────────────────────────── */}
       <Card style={styles.card}>
-        <Text style={styles.cardTitle}>🩺 Services Offered</Text>
+        <Text style={styles.cardTitle}>{t('care.servicesOffered', '🩺 Services Offered')}</Text>
         {centre.servicesOffered.map((service, idx) => (
           <View key={idx} style={styles.serviceRow}>
             <Text style={styles.bullet}>•</Text>
@@ -77,7 +79,7 @@ export const CentreDetailScreen = ({ route, navigation }: any) => {
 
       {/* ── Request Appointment ──────────────────────────────────── */}
       <AccessibleButton
-        title="Request Appointment"
+        title={t('care.requestAppt', 'Request Appointment')}
         onPress={() => navigation.navigate('AppointmentRequest', { centre })}
         style={styles.appointmentButton}
       />

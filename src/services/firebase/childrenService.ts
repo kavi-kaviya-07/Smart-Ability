@@ -73,3 +73,21 @@ export const saveRiskProfile = async (
     throw error;
   }
 };
+
+import { query, orderBy, limit, getDocs } from 'firebase/firestore';
+
+export const getLatestRiskProfile = async (childId: string): Promise<RiskProfile | null> => {
+  try {
+    const riskProfilesRef = collection(db, `children/${childId}/riskProfiles`);
+    const q = query(riskProfilesRef, orderBy('createdAt', 'desc'), limit(1));
+    const querySnapshot = await getDocs(q);
+    
+    if (!querySnapshot.empty) {
+      return querySnapshot.docs[0].data() as RiskProfile;
+    }
+    return null;
+  } catch (error) {
+    console.error("Error getting risk profile: ", error);
+    return null;
+  }
+};
