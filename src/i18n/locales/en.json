@@ -1,0 +1,20 @@
+{
+  "common": {
+    "next": "Next",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "home": "Home"
+  },
+  "home": {
+    "welcome": "Welcome to Sanchar Setu",
+    "instruction": "Tap the button below to start your assessment."
+  },
+  "tabs": {
+    "home": "Home",
+    "assess": "Assess",
+    "network": "Network",
+    "progress": "Progress",
+    "profile": "Profile"
+  }
+}
