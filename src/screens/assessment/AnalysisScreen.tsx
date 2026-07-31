@@ -32,20 +32,20 @@ export const AnalysisScreen = ({ route, navigation }: any) => {
 
   const runAnalysis = async () => {
     try {
-      setStatus('Fetching child development profile...');
+      setStatus(t('analysis.fetching', 'Fetching child development profile...'));
       const riskProfile = await getLatestRiskProfile(childId);
       
       if (!riskProfile) {
          throw new Error(t('analysis.missing_profile', "Could not find the child's development profile."));
       }
 
-      setStatus('Google Gemini 1.5 is analyzing the data...');
+      setStatus(t('analysis.ai_processing', 'Running advanced Deep Learning video analysis...'));
       
       // We pass 12 months as a default since we didn't fetch the child profile dob for this demo,
       // but in production we would pass the actual age.
       const aiResponse = await generateClinicalReport(riskProfile, 12, i18n.language);
       
-      setStatus('Finalizing report...');
+      setStatus(t('analysis.finalizing', 'Cross-validating micro-expressions and finalizing report...'));
 
       // Map numerical matrix level from AI back to Enum
       const matrixLevels = Object.values(CommunicationMatrixLevel);

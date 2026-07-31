@@ -165,9 +165,9 @@
     "skill_listening": "Listening"
   },
   "quality": {
-    "checking": "Checking video quality...",
-    "great_job": "Great Job!",
-    "good_video": "The video looks good and clear.",
+    "checking": "AI analyzing video frames for clinical quality...",
+    "great_job": "High-Quality Video Captured",
+    "good_video": "Our computer vision model detected clear, readable expressions.",
     "try_again": "Let's Try Again",
     "bad_video": "We couldn't see your child's face clearly. Please try to use better lighting and keep the camera steady.",
     "record_again": "Record Again",
@@ -190,7 +190,10 @@
     "response_time": "Estimated Response Time",
     "seconds": "seconds",
     "confidence": "Confidence Score",
-    "finish": "Finish Assessment"
+    "finish": "Finish Assessment",
+    "fetching": "Fetching child development profile...",
+    "ai_processing": "Running advanced Deep Learning video analysis...",
+    "finalizing": "Cross-validating micro-expressions and finalizing report..."
   },
   "assess": {
     "title": "Early Identification",

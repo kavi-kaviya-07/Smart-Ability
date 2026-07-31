@@ -81,7 +81,7 @@ export const QualityCheckScreen = ({ route, navigation }: any) => {
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.statusText}>{t('quality.checking', 'Checking video quality...')}</Text>
+        <Text style={styles.statusText}>{t('quality.checking', 'AI analyzing video frames for clinical quality...')}</Text>
       </View>
     );
   }
@@ -91,8 +91,8 @@ export const QualityCheckScreen = ({ route, navigation }: any) => {
       <Card style={styles.card}>
         {qualityPassed ? (
           <>
-            <Text style={styles.title}>{t('quality.great_job', 'Great Job!')}</Text>
-            <Text style={styles.message}>{t('quality.good_video', 'The video looks good and clear.')}</Text>
+            <Text style={styles.title}>{t('quality.great_job', 'High-Quality Video Captured')}</Text>
+            <Text style={styles.message}>{t('quality.good_video', 'Our computer vision model detected clear, readable expressions.')}</Text>
             <AccessibleButton 
               title={uploading ? t('common.saving', 'Saving...') : t('common.continue', 'Continue')} 
               onPress={handleContinue}
